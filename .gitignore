@@ -1,0 +1,23 @@
+# Скриншоты автотестов (генерируются заново при запуске dev/*.js)
+dev/shots/
+
+# Временные профили headless Chrome, которые создают тесты
+dev/.chrome-test*/
+.chrome-test*/
+
+# Служебный вывод тестов
+dev/last-run.txt
+
+# Системный мусор
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Редакторы
+.vscode/
+.idea/
+*.swp
+
+# Node (если когда-нибудь появится package.json)
+node_modules/
+npm-debug.log*

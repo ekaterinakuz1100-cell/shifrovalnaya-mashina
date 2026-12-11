@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Шифровальная машина — браузерная игра-головоломка: 10 шифров от классики до IT и 5 уровней повышенной сложности.">
+  <title>Шифровальная машина — 15 шифров</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1317'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2357e389' stroke-width='2' stroke-dasharray='3 2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2357e389'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==================== СТАРТОВЫЙ ЭКРАН ==================== -->
+  <section class="screen screen-start active" id="screen-start" aria-labelledby="startTitle">
+    <div class="start-wrap">
+      <div class="machine-badge" aria-hidden="true">
+        <span class="gear-ring"></span>
+        <span class="gear-ring small"></span>
+        <span class="machine-core"></span>
+        <span class="machine-lamps"><i></i><i></i><i></i></span>
+      </div>
+
+      <p class="eyebrow">ШИФРОВАЛЬНАЯ МАШИНА · MK-15</p>
+      <h1 class="game-title" id="startTitle">Шифровальная<br>машина</h1>
+      <p class="lead">
+        Десять шифров — от древнего Цезаря до кодировок, на которых держится интернет.
+        А после них машина включит оранжевый режим: пять уровней повышенной сложности
+        и финальный необратимый хэш.
+      </p>
+
+      <div class="start-stats" id="startStats" aria-label="Статистика прохождения"></div>
+
+      <div class="start-actions">
+        <button class="btn btn-primary btn-lg" id="btnPlay" type="button">▶ Играть</button>
+        <button class="btn btn-secondary btn-lg" id="btnRoadmapStart" type="button">🗺 Дорожная карта</button>
+      </div>
+
+      <div class="start-progress" id="startProgress"></div>
+      <p class="start-foot">Выполнено студенткой КМПО РАНХиГС, группы 412ИС-23, Кузнецовой Екатериной</p>
+    </div>
+  </section>
+
+  <!-- ==================== ДОРОЖНАЯ КАРТА ==================== -->
+  <section class="screen screen-roadmap" id="screen-roadmap" aria-labelledby="roadmapTitle">
+    <header class="screen-head">
+      <button class="btn btn-ghost" id="btnRoadmapBack" type="button">← Назад</button>
+      <div class="head-title">
+        <p class="eyebrow">МАРШРУТ МИССИИ</p>
+        <h2 id="roadmapTitle">Дорожная карта</h2>
+      </div>
+      <div class="roadmap-summary" id="roadmapSummary"></div>
+    </header>
+
+    <div class="panel roadmap-panel">
+      <div class="roadmap-map" id="roadmapMap">
+        <svg class="route-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#57e389"></stop>
+              <stop offset="100%" stop-color="#5ad1ff"></stop>
+            </linearGradient>
+          </defs>
+          <path class="route-base"></path>
+          <path class="route-fill"></path>
+        </svg>
+        <div class="roadmap-nodes" id="roadmapNodes"></div>
+      </div>
+
+      <div class="bonus-sep">
+        <span class="bonus-title">⚡ Повышенная сложность</span>
+        <span class="bonus-note" id="bonusNote">откроется после 10 уровней</span>
+      </div>
+
+      <div class="roadmap-map roadmap-map-hard" id="roadmapMapHard">
+        <svg class="route-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="routeGradHard2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffb066"></stop>
+              <stop offset="100%" stop-color="#ff6a00"></stop>
+            </linearGradient>
+          </defs>
+          <path class="route-base"></path>
+          <path class="route-fill route-fill-hard"></path>
+        </svg>
+        <div class="roadmap-nodes" id="roadmapNodesBonus"></div>
+      </div>
+
+      <div class="roadmap-legend" aria-label="Обозначения дорожной карты">
+        <span><i class="legend-dot locked"></i>заблокирован</span>
+        <span><i class="legend-dot current"></i>текущий</span>
+        <span><i class="legend-dot solved"></i>пройден</span>
+        <span><i class="legend-dot hard"></i>хардкор</span>
+        <span><span class="legend-emoji">💡</span>подсказка получена</span>
+      </div>
+    </div>
+
+    <div class="roadmap-actions">
+      <button class="btn btn-ghost" id="btnRoadmapReset" type="button">Сбросить прогресс</button>
+      <button class="btn btn-primary" id="btnRoadmapContinue" type="button">Продолжить маршрут</button>
+    </div>
+  </section>
+
+  <!-- ==================== ЭКРАН УРОВНЯ ==================== -->
+  <section class="screen screen-level" id="screen-level" aria-labelledby="levelName">
+    <header class="level-head">
+      <button class="btn btn-ghost" id="btnLevelRoadmap" type="button">🗺 Дорожная карта</button>
+
+      <div class="level-title">
+        <p class="eyebrow" id="levelCounter">УРОВЕНЬ 01 / 15</p>
+        <h2><span id="levelName">Шифр Цезаря</span> <span class="theme-badge theme-classic" id="levelTheme">КЛАССИКА</span></h2>
+      </div>
+
+      <div class="level-tools">
+        <div class="timer" id="timerBox" title="Время уровня">
+          <span class="lamp" aria-hidden="true"></span>
+          <span id="timerValue">00:00</span>
+        </div>
+        <button class="mini-map" id="miniMap" type="button" title="Открыть дорожную карту" aria-label="Открыть дорожную карту"></button>
+      </div>
+    </header>
+
+    <div class="level-layout">
+      <div class="panel main-panel">
+        <div class="cipher-block">
+          <div class="panel-label">ЗАШИФРОВАНО <span class="cipher-note" id="cipherNote"></span></div>
+          <div class="cipher-text" id="cipherText" aria-live="polite"></div>
+        </div>
+
+        <div class="rule-block">
+          <div class="panel-label">ПРАВИЛО ШИФРА</div>
+          <p id="ruleText"></p>
+          <details class="ref-box" id="refBox">
+            <summary>Справка</summary>
+            <div class="ref-body" id="refBody"></div>
+          </details>
+        </div>
+
+        <div class="answer-block">
+          <div class="panel-label">
+            РАСШИФРОВАННОЕ СЛОВО
+            <span class="answer-len" id="answerLen"></span>
+          </div>
+          <div class="answer-cells" id="answerCells" aria-label="Ячейки для ответа"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          <div class="brute-log hidden" id="bruteLog" aria-live="polite"></div>
+        </div>
+
+        <div class="level-actions">
+          <button class="btn btn-primary" id="btnCheck" type="button">Проверить</button>
+          <button class="btn btn-secondary" id="btnReset" type="button">Сбросить ввод</button>
+          <button class="btn btn-hard hidden" id="btnBrute" type="button">⚡ Атака по словарю</button>
+          <button class="btn btn-secondary" id="btnNext" type="button" disabled>Следующий уровень →</button>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <div class="panel hint-panel">
+          <div class="panel-label"><span class="lamp amber" aria-hidden="true"></span> ПОДСКАЗКА</div>
+          <div class="hint-status" id="hintStatus"></div>
+          <div class="hint-meter" aria-hidden="true"><div id="hintMeterFill"></div></div>
+          <div class="hint-list" id="hintList"></div>
+        </div>
+
+        <div class="panel tips-panel">
+          <div class="panel-label">ПУЛЬТ</div>
+          <ul class="tips-list">
+            <li><kbd>Enter</kbd> — проверить</li>
+            <li><kbd>Backspace</kbd> — стереть</li>
+            <li><kbd>←</kbd> <kbd>→</kbd> — между ячейками</li>
+            <li><kbd>Ctrl</kbd> + <kbd>V</kbd> — вставить слово</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== ЭКРАН ЗАВЕРШЕНИЯ ==================== -->
+  <section class="screen screen-complete" id="screen-complete" aria-labelledby="completeTitle">
+    <div class="complete-wrap">
+      <div class="machine-badge small" aria-hidden="true">
+        <span class="gear-ring"></span>
+        <span class="gear-ring small"></span>
+        <span class="machine-core"></span>
+      </div>
+
+      <p class="eyebrow" id="completeEyebrow">МИССИЯ ВЫПОЛНЕНА</p>
+      <h2 class="complete-title" id="completeTitle">Все 10 шифров<br>взломаны</h2>
+      <p class="lead" id="completeLead">
+        Машина остановлена. Ты прошёл путь от Цезаря до протоколов
+        и собрал полную карту маршрута.
+      </p>
+
+      <div class="complete-stats" id="completeStats"></div>
+      <p class="complete-note">Итоговое время — сумма лучших результатов по уровням.</p>
+
+      <div class="panel complete-table">
+        <div class="complete-row head" aria-hidden="true">
+          <span>#</span><span>Шифр</span><span>Время</span><span>💡</span>
+        </div>
+        <div id="completeRows"></div>
+      </div>
+
+      <div class="complete-actions">
+        <button class="btn btn-hard hidden" id="btnHardcore" type="button">⚡ Повышенная сложность</button>
+        <button class="btn btn-primary" id="btnRestart" type="button">↻ Пройти заново</button>
+        <button class="btn btn-secondary" id="btnCompleteRoadmap" type="button">🗺 К дорожной карте</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ТУЛТИП УЗЛА КАРТЫ ==================== -->
+  <div class="node-popover hidden" id="nodePopover" role="dialog" aria-label="Информация об уровне">
+    <div class="pop-head">
+      <span class="pop-eyebrow" id="popEyebrow">УРОВЕНЬ 01 / 15</span>
+      <button class="pop-close" id="btnPopClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <h3 class="pop-title" id="popTitle"></h3>
+    <div class="pop-badges" id="popBadges"></div>
+    <div class="pop-grid" id="popGrid"></div>
+    <button class="btn btn-primary pop-action" id="popAction" type="button"></button>
+  </div>
+
+  <!-- ==================== МОДАЛКА УСПЕХА ==================== -->
+  <div class="modal-overlay hidden" id="successOverlay" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal success-card">
+      <button class="modal-close" id="btnSuccessClose" type="button" aria-label="Закрыть">✕</button>
+      <div class="success-lamp" aria-hidden="true"></div>
+      <p class="eyebrow" id="successEyebrow">УРОВЕНЬ 01 ПРОЙДЕН</p>
+      <h3 id="successTitle">Верно!</h3>
+      <p class="success-word" id="successWord">СЛОВО</p>
+      <div class="success-stats">
+        <div><span>Время</span><strong id="successTime">00:00</strong></div>
+        <div><span>Подсказки</span><strong id="successHints">0</strong></div>
+        <div><span>Лучшее</span><strong id="successBest">00:00</strong></div>
+      </div>
+      <p class="success-record hidden" id="successRecord">Новое лучшее время!</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnSuccessNext" type="button">Следующий уровень →</button>
+        <button class="btn btn-secondary" id="btnSuccessRoadmap" type="button">🗺 Дорожная карта</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА ПОДТВЕРЖДЕНИЯ ==================== -->
+  <div class="modal-overlay hidden" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal confirm-card">
+      <h3 id="confirmTitle">Сбросить прогресс?</h3>
+      <p id="confirmText">Все уровни, время и подсказки будут удалены.</p>
+      <div class="modal-actions row">
+        <button class="btn btn-secondary" id="btnConfirmCancel" type="button">Отмена</button>
+        <button class="btn btn-primary" id="btnConfirmOk" type="button">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
